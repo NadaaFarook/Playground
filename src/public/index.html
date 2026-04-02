@@ -1,0 +1,290 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Base <-> Hyper Bridge Router</title>
+    <link rel="stylesheet" href="/styles.css" />
+  </head>
+  <body>
+    <main class="shell">
+      <section class="top-grid">
+        <form id="planner-form" class="planner-card">
+          <div class="section-head">
+            <div>
+              <p class="eyebrow">Planner</p>
+              <h2>Choose source, destination, and amount</h2>
+            </div>
+            <label class="field inline-field">
+              <span>Environment</span>
+              <select id="environment">
+                <option value="mainnet" selected>Mainnet</option>
+              </select>
+            </label>
+          </div>
+
+          <div class="form-grid">
+            <label class="field">
+              <span>From</span>
+              <select id="source-chain">
+                <option value="base" selected>Base</option>
+                <option value="hyperevm">HyperEVM</option>
+                <option value="hypercore">HyperCore</option>
+              </select>
+            </label>
+
+            <label class="field">
+              <span>To</span>
+              <select id="destination-chain">
+                <option value="base">Base</option>
+                <option value="hyperevm" selected>HyperEVM</option>
+                <option value="hypercore">HyperCore</option>
+              </select>
+            </label>
+
+            <label
+              id="source-hypercore-balance-field"
+              class="field"
+              style="display: none"
+            >
+              <span>HyperCore source</span>
+              <select id="source-hypercore-balance">
+                <option value="perps" selected>USDC Perps</option>
+                <option value="spot">USDC Spot</option>
+              </select>
+            </label>
+
+            <label id="destination-dex-field" class="field">
+              <span>HyperCore credit</span>
+              <select id="destination-dex">
+                <option value="perps" selected>Perps</option>
+                <option value="spot">Spot</option>
+              </select>
+            </label>
+
+            <label class="field">
+              <span>Amount (USDC)</span>
+              <input
+                id="amount"
+                type="text"
+                inputmode="decimal"
+                value="25"
+                placeholder="25"
+              />
+            </label>
+
+            <label class="field field-wide">
+              <span>Recipient</span>
+              <input
+                id="recipient"
+                type="text"
+                placeholder="0x..."
+                autocomplete="off"
+                spellcheck="false"
+              />
+            </label>
+          </div>
+
+          <div class="planner-actions">
+            <button class="button button-primary" type="submit">
+              Find Cheapest Routes
+            </button>
+            <button
+              id="use-wallet-address"
+              class="button button-secondary"
+              type="button"
+            >
+              Use Wallet Address
+            </button>
+          </div>
+
+          <details class="advanced-settings">
+            <summary>Advanced LI.FI Settings</summary>
+            <div class="advanced-grid">
+              <label class="field">
+                <span>LI.FI integrator</span>
+                <input
+                  id="lifi-integrator"
+                  type="text"
+                  value="base-hyper-router"
+                  placeholder="base-hyper-router"
+                  autocomplete="off"
+                  spellcheck="false"
+                />
+              </label>
+
+              <label class="field">
+                <span>LI.FI API key (optional)</span>
+                <input
+                  id="lifi-api-key"
+                  type="text"
+                  placeholder="Paste LI.FI API key"
+                  autocomplete="off"
+                  spellcheck="false"
+                />
+              </label>
+
+              <label class="toggle-field field-wide">
+                <input id="prefer-relayer-routes" type="checkbox" checked />
+                <span class="toggle-copy">
+                  <strong>Prefer relayer routes</strong>
+                  <small
+                    >Use LI.FI's relayer/gasless-style route preferences when
+                    available.</small
+                  >
+                </span>
+              </label>
+            </div>
+          </details>
+
+          <p id="planner-note" class="helper-copy">
+            HyperCore -> Base opens the LI.FI embedded widget to complete the
+            transfer.
+          </p>
+        </form>
+
+        <div class="sidebar-stack">
+          <article class="hero-card">
+            <span class="micro-label">Wallet</span>
+            <div class="wallet-row">
+              <strong id="wallet-address">Not connected</strong>
+              <button
+                id="connect-wallet"
+                class="button button-primary"
+                type="button"
+              >
+                Connect Wallet
+              </button>
+            </div>
+            <p id="wallet-hint" class="helper-copy">
+              Use an injected wallet such as MetaMask.
+            </p>
+            <p id="wallet-open-hint" class="helper-copy"></p>
+          </article>
+
+          <aside class="info-card">
+            <div class="section-head compact">
+              <div>
+                <p class="eyebrow">Network Notes</p>
+                <h2>Environment</h2>
+              </div>
+            </div>
+
+            <div id="environment-summary" class="summary-stack"></div>
+
+            <div class="link-stack">
+              <a
+                id="circle-faucet-link"
+                class="text-link"
+                href="https://faucet.circle.com/"
+                target="_blank"
+                rel="noreferrer"
+              >
+                Circle Faucet
+              </a>
+              <a
+                class="text-link"
+                href="https://hyperliquid.gitbook.io/hyperliquid-docs"
+                target="_blank"
+                rel="noreferrer"
+              >
+                Hyperliquid docs
+              </a>
+            </div>
+          </aside>
+        </div>
+      </section>
+
+      <section class="bottom-grid">
+        <section class="results-card">
+          <div class="section-head compact">
+            <div>
+              <p class="eyebrow">Routes</p>
+              <h2>Available paths</h2>
+            </div>
+            <div id="route-summary" class="route-summary">
+              Connect a wallet and query routes.
+            </div>
+          </div>
+
+          <div id="route-list" class="route-list">
+            <article class="empty-state">
+              <h3>No routes loaded yet</h3>
+              <p>
+                Run the planner to compare fees and unlock the execution
+                buttons.
+              </p>
+            </article>
+          </div>
+        </section>
+
+        <section class="activity-card">
+          <div class="section-head compact">
+            <div>
+              <p class="eyebrow">Activity</p>
+              <h2>Execution log</h2>
+            </div>
+            <div id="status-pill" class="status-pill">Idle</div>
+          </div>
+
+          <ol id="activity-log" class="activity-log">
+            <li class="activity-item">
+              <strong>Waiting for input</strong>
+              <p>
+                Pick a route and the app will walk through approvals, burns, and
+                HyperCore deposits.
+              </p>
+            </li>
+          </ol>
+        </section>
+      </section>
+    </main>
+
+    <div id="lifi-widget-modal" class="widget-modal" hidden>
+      <div class="widget-modal-backdrop" data-widget-close></div>
+      <section class="widget-modal-panel" aria-label="LI.FI widget">
+        <div class="widget-modal-head">
+          <div>
+            <p class="eyebrow">Embedded Widget</p>
+            <h2>LI.FI Execution</h2>
+          </div>
+          <div class="widget-modal-actions">
+            <a
+              id="lifi-widget-open-tab"
+              class="button button-secondary"
+              href="https://li.fi/widget/"
+              target="_blank"
+              rel="noreferrer"
+            >
+              Open In New Tab
+            </a>
+            <button
+              id="lifi-widget-close"
+              class="button button-primary"
+              type="button"
+            >
+              Close
+            </button>
+          </div>
+        </div>
+
+        <p class="helper-copy">
+          HyperCore-origin execution is routed through LI.FI's hosted widget
+          here so we can use their relayer/widget flow inside this app.
+        </p>
+
+        <iframe
+          id="lifi-widget-frame"
+          class="widget-frame"
+          src="about:blank"
+          title="LI.FI widget"
+          loading="lazy"
+          referrerpolicy="no-referrer"
+        ></iframe>
+      </section>
+    </div>
+
+    <script src="/vendor/ethers.umd.min.js"></script>
+    <script type="module" src="/app.js"></script>
+  </body>
+</html>

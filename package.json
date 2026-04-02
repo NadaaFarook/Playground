@@ -1,0 +1,14 @@
+{
+  "name": "base-hyper-bridge-router",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Route USDC between Base, HyperEVM, and HyperCore with live cheapest-path routing.",
+  "scripts": {
+    "start": "node src/server.js",
+    "test": "node --test"
+  },
+  "dependencies": {
+    "ethers": "^6.16.0"
+  }
+}
